@@ -7,6 +7,7 @@ import {
   ScrollView,
   Button,
   Linking,
+  ActivityIndicator,
 } from "react-native";
 import { FontAwesome6 } from "@expo/vector-icons";
 import {
@@ -14,12 +15,14 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import ProjectCard from "./cards/ProjectCard";
 
 function DisplayInset() {
   const insets = useSafeAreaInsets();
   return (
     <Text>
       Insets: {insets.bottom} - {insets.top}
+      {insets.left} - {insets.right}
     </Text>
   );
 }
@@ -37,19 +40,43 @@ export default function App() {
   const renderIcons = () => {
     return (
       <View style={{ flexDirection: "row", gap: 15, marginVertical: 10 }}>
-        <FontAwesome6 name="github" size={25} color="#252525" />
-        <FontAwesome6 name="x-twitter" size={24} color="#252525" />
+        {links.github && (
+          <FontAwesome6 name="github" size={25} color="#252525" />
+        )}
+        {links.x && <FontAwesome6 name="x-twitter" size={24} color="#252525" />}
         <FontAwesome6 name="instagram" size={24} color="#252525" />
         <FontAwesome6 name="linkedin" size={24} color="#252525" />
         <FontAwesome6 name="facebook" size={24} color="#252525" />
         <FontAwesome6 name="youtube" size={24} color="#252525" />
         <FontAwesome6 name="whatsapp" size={24} color="#252525" />
         <FontAwesome6 name="telegram" size={24} color="#252525" />
-        <FontAwesome6 name="at" size={24} color="#252525" />
+        {links.email && <FontAwesome6 name="at" size={24} color="#252525" />}
       </View>
     );
   };
 
+  // const isLoading = true;
+  // const isError = true;
+
+  //   const likes = 10;
+
+  //   // if (isLoading)
+  //   //   return (
+  //   //     <ActivityIndicator size="large" color="#252525" style={{ flex: 1 }} />
+  //   //   );
+
+  //   return (
+  //     <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+  //       <Text>Post has {likes || "no"} likes</Text>
+  //     </View>
+  //   );
+  // }
+
+  const links = {
+    github: "gitdeepaks",
+    email: "sankhyan.deepak1@gmail.com",
+    x: "sankhyandeepak92",
+  };
   return (
     <SafeAreaProvider>
       <SafeAreaView edges={["bottom"]}>
@@ -99,26 +126,41 @@ export default function App() {
               I am an experienced React Native Fullstack Mobile Developer with a
               deep understanding of both front-end and back-end technologies.
               Over the years, I have honed my skills in building scalable,
-              high-performance mobile applications using React Native,
-              JavaScript, and TypeScript, with a focus on delivering seamless
-              cross-platform experiences for iOS and Android. I am proficient in
-              leveraging modern development tools and libraries, such as Redux,
-              Axios, and Firebase, to create efficient and maintainable code. On
-              the server-side, I have extensive experience working with Node.js,
-              Express, and integrating APIs, databases, and cloud services to
-              provide robust back-end functionality. I am also well-versed in
-              RESTful API design, real-time communication with WebSockets, and
-              cloud-based deployment using services like AWS and Google Cloud.
-              Collaboration is key in my approach to development, and I thrive
-              in agile environments where continuous learning and iteration are
-              encouraged. I prioritize clean code, testing, and documentation,
-              ensuring a smooth handoff between teams and stakeholders. With a
-              passion for crafting user-friendly, performant apps, I am
-              committed to staying up-to-date with the latest industry trends
-              and best practices. Above all, I aim to deliver innovative,
-              feature-rich mobile applications that drive user engagement and
-              meet business goals efficiently.
+              high-performance mobile applications using React Native.
             </Text>
+            <Text
+              style={{
+                fontWeight: "bold",
+                marginTop: 20,
+                fontSize: 18,
+                marginBottom: 10,
+              }}
+            >
+              Projects
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 10, padding: 10 }}
+            >
+              <ProjectCard
+                name="Apple Cards"
+                image={require("./assets/adaptive-icon.png")}
+              />
+              <ProjectCard
+                name="Expo Card"
+                image={require("./assets/favicon.png")}
+              />
+              <ProjectCard
+                name="Expo Dlappy"
+                image={require("./assets/icon.png")}
+              />
+              <ProjectCard
+                name="Expo Adaptive"
+                image={require("./assets/splash-icon.png")}
+              />
+            </ScrollView>
+
             <StatusBar style="light" />
           </View>
         </ScrollView>
