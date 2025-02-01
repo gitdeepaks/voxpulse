@@ -1,0 +1,60 @@
+.star-rating {
+  font-size: 24px;
+}
+
+.star {
+  cursor: pointer;
+}
+
+.star.hover {
+  color: gold;
+}
+.star.active {
+  color: goldenrod;
+}
+
+.products {
+  margin: 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.products__single {
+  height: 400px;
+  padding: 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 2px solid ghostwhite;
+}
+
+.products__single > img {
+  width: 100%;
+  height: 69%;
+  object-fit: contain;
+  margin-bottom: 1px;
+}
+
+.pagination {
+  padding: 10px;
+  margin: 15px 0;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pagination > span {
+  padding: 15px 20px;
+  width: 60px;
+  border: 1px solid gold;
+  cursor: pointer;
+}
+
+.pagination_selected {
+  background-color: #fff;
+  color: #252525;
+}
+
+.pagination_disabled {
+  opacity: 0;
+}
