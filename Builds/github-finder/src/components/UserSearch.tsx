@@ -6,6 +6,7 @@ import RecentSearches from './RecentSearches';
 import { useDebounce } from 'use-debounce';
 import { searchGitHubUser } from '../api/github';
 import type { GitHubUser } from '../types';
+import SuggestionDropdown from './SuggestionDropdown';
 
 const UserSearch = () => {
   const [username, setUsername] = useState('');
@@ -18,24 +19,37 @@ const UserSearch = () => {
   const [debouncedUsername] = useDebounce(username, 400);
 
   const [suggestions, setSuggestions] = useState<GitHubUser[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   // Query to fetch suggestions
   useEffect(() => {
     let cancelled = false;
     if (debouncedUsername.length > 1) {
-      searchGitHubUser(debouncedUsername).then((users) => {
-        if (!cancelled) setSuggestions(users);
-      });
+      searchGitHubUser(debouncedUsername)
+        .then((users) => {
+          if (!cancelled) {
+            setSuggestions(users);
+            setShowSuggestions(true);
+          }
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            console.error('Error fetching suggestions:', error);
+            setSuggestions([]);
+            setShowSuggestions(false);
+          }
+        });
     } else {
       setSuggestions([]);
+      setShowSuggestions(false);
     }
     return () => {
       cancelled = true;
     };
   }, [debouncedUsername]);
 
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['user', setSubmittedUsername],
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['user', submittedUsername],
     queryFn: () => fetchGitHubUser(submittedUsername),
     enabled: !!submittedUsername,
   });
@@ -46,7 +60,6 @@ const UserSearch = () => {
     if (!trimmed) return;
     if (trimmed) {
       setSubmittedUsername(trimmed);
-      setSubmittedUsername('');
       setRecentUsers((prev) =>
         [trimmed, ...prev.filter((user) => user !== trimmed)].slice(0, 5)
       );
@@ -68,38 +81,35 @@ const UserSearch = () => {
             onChange={(e) => {
               const val = e.target.value;
               setUsername(val);
-              setSubmittedUsername(val);
-              setSuggestions([]);
+            }}
+            onFocus={() => {
+              if (suggestions.length > 0) {
+                setShowSuggestions(true);
+              }
+            }}
+            onBlur={() => {
+              // Delay hiding suggestions to allow clicking on them
+              setTimeout(() => setShowSuggestions(false), 200);
             }}
           />
-          {suggestions && setSuggestions?.length > 0 && (
-            <ul className="suggestions">
-              {suggestions.slice(0, 5).map((user: GitHubUser) => (
-                <li
-                  key={user.login}
-                  onClick={() => {
-                    setUsername(user.login);
-                    setSubmittedUsername(user.login);
-                    setSuggestions(
-                      suggestions.filter((u) => u.login !== user.login)
-                    );
-
-                    if (submittedUsername !== user.login) {
-                      setSubmittedUsername(user.login);
-                    } else {
-                      refetch();
-                    }
-                  }}
-                >
-                  <img
-                    src={user.avatar_url}
-                    alt={user.login}
-                    className="avatar-xs"
-                  />
-                  {user.login}
-                </li>
-              ))}
-            </ul>
+          {suggestions && suggestions?.length > 0 && showSuggestions && (
+            <SuggestionDropdown
+              suggestions={suggestions}
+              show={suggestions.length > 0}
+              onSelect={(username) => {
+                setUsername(username);
+                setSubmittedUsername(username);
+                setSuggestions([]);
+                setShowSuggestions(false);
+                setRecentUsers((prev) => {
+                  const updated = [
+                    username,
+                    ...prev.filter((user) => user !== username),
+                  ].slice(0, 5);
+                  return updated;
+                });
+              }}
+            />
           )}
         </div>
         <button type="submit" disabled={isLoading}>

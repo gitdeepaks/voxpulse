@@ -1,0 +1,38 @@
+import { db } from "./db";
+
+export const getUserByUserName = async (username: string) => {
+  const user = await db.user.findUnique({
+    where: { username },
+    select: {
+      id: true,
+      username: true,
+      bio: true,
+      image: true,
+      stream: {
+        select: {
+          id: true,
+          isLive: true,
+          isChatEnabled: true,
+          isChatDelayed: true,
+          isChatFollowersOnly: true,
+          thumbnailUrl: true,
+          name: true,
+        },
+      },
+      _count: {
+        select: {
+          followedBy: true,
+        },
+      },
+    },
+  });
+  return user;
+};
+
+export const getUserById = async (id: string) => {
+  const user = await db.user.findUnique({
+    where: { id },
+    include: { stream: true },
+  });
+  return user;
+};
