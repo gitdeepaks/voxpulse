@@ -1,0 +1,14 @@
+{
+  "name": "voxpulse",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter './apps/*' dev",
+    "db:generate": "cd packages/db && bunx prisma generate",
+    "db:push": "cd packages/db && bunx prisma db push",
+    "db:studio": "cd packages/db && bunx prisma studio"
+  }
+}
